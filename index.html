@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Platform - V1 Prototype</title>
+    <!-- CSS is now embedded directly, eliminating the link dependency -->
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f1f5f9;
+            color: var(--dark);
+        }
+
+        /* Prototype Switcher Header */
+        .proto-bar {
+            background-color: var(--dark);
+            color: #fff;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .nav-btn {
+            background: #334155;
+            border: none;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Container Views */
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .view-panel {
+            display: none;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        /* Forms & UI Elements */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .price-box {
+            background: #eff6ff;
+            padding: 12px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn.primary { background: var(--primary); color: #fff; }
+        .btn.success { background: var(--success); color: #fff; }
+
+        /* Cards & Badges */
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #fff;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge.pending { background: #fef3c7; color: #92400e; }
+        .badge.accepted { background: #dbeafe; color: #1e40af; }
+        .badge.delivered { background: #dcfce7; color: #166534; }
+
+        .rider-wallet {
+            background: var(--dark);
+            color: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .metrics {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .metric-card {
+            flex: 1;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .muted { color: #64748b; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <!-- Prototype Mode Switcher -->
+    <header class="proto-bar">
+        <span><strong>MVP Prototype Mode:</strong> Switch Interface &rarr;</span>
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="switchRole('customer')">Customer View</button>
+            <button class="nav-btn" onclick="switchRole('rider')">Rider View</button>
+            <button class="nav-btn" onclick="switchRole('admin')">Admin View</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- 1. CUSTOMER / VENDOR APP INTERFACE -->
+        <section id="customer-view" class="view-panel active">
+            <h2>📦 Request Delivery</h2>
+            <form id="orderForm" onsubmit="createOrder(event)">
+                <div class="form-group">
+                    <label>Pickup Location</label>
+                    <input type="text" id="pickup" placeholder="e.g. Central Market, Store #4" required>
+                </div>
+                <div class="form-group">
+                    <label>Drop-off Location</label>
+                    <input type="text" id="dropoff" placeholder="e.g. 123 Main Street" required>
+                </div>
+                <div class="form-group">
+                    <label>Estimated Distance (km)</label>
+                    <input type="number" id="distance" value="5" min="1" oninput="calculateFee()" required>
+                </div>
+                <div class="form-group">
+                    <label>Package Details</label>
+                    <input type="text" id="details" placeholder="e.g. Documents, Fragile item">
+                </div>
+
+                <div class="price-box">
+                    <span>Delivery Fee:</span>
+                    <strong id="estimatedFee">₦1,000.00</strong>
+                </div>
+
+                <button type="submit" class="btn primary">Place Order Now</button>
+            </form>
+
+            <hr>
+            <h3>My Active Orders</h3>
+            <div id="customerOrderTracker" class="order-card-list"></div>
+        </section>
+
+        <!-- 2. RIDER APP INTERFACE -->
+        <section id="rider-view" class="view-panel">
+            <h2>🏍️ Rider Portal</h2>
+            <div class="rider-wallet">
+                <span>Today's Earnings:</span>
+                <strong id="riderEarnings">₦0.00</strong>
+            </div>
+
+            <h3>Available Delivery Jobs</h3>
+            <div id="riderJobFeed" class="order-card-list"></div>
+
+            <hr>
+            <h3>Active Delivery Job</h3>
+            <div id="activeRiderJob" class="order-card-list">
+                <p class="muted">No active order accepted yet.</p>
+            </div>
+        </section>
+
+        <!-- 3. ADMIN DASHBOARD INTERFACE -->
+        <section id="admin-view" class="view-panel">
+            <h2>⚙️ Admin Control Panel</h2>
+            <div class="metrics">
+                <div class="metric-card">
+                    <small>Total Platform Orders</small>
+                    <h3 id="adminTotalOrders">0</h3>
+                </div>
+                <div class="metric-card">
+                    <small>Commission Revenue (20%)</small>
+                    <h3 id="adminRevenue">₦0.00</h3>
+                </div>
+            </div>
+
+            <h3>Live Platform Orders</h3>
+            <div id="adminOrderTable" class="table-responsive"></div>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
